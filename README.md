@@ -24,15 +24,10 @@ The contact form stores submissions in `.private/inbox.jsonl` when running the V
 
 ## GitHub Actions
 
-CI runs on every branch push, pull request update and merge queue check. A push with multiple commits checks the tip once. Run `npm run verify` locally to run Ultracite, the Worker tests, the Vite build and a Wrangler deployment dry run. CI uses Node.js 26 LTS and `npm ci`.
+CI runs on every branch push, pull request update and merge queue check. Run `npm run verify` locally to run Ultracite and the Worker tests, then build and validate the deployment with the Cloudflare CLI (`cf`). CI uses Node.js 26 and `npm ci`.
 
-After a successful CI push run on `main`, a read-only job checks that the tested SHA matches a pull request merged into `main` in this repository. Only a match starts the production job. Direct pushes, tags and unmerged closures cannot deploy. The deployment job checks out the merged commit, repeats verification and checks that the commit is still the tip of `main` before publishing. Production jobs run one at a time.
+The **Deploy Cloudflare Worker** workflow runs independently of CI on pushes to `main`, including direct pushes and merges. It builds once and publishes with `cf deploy --prebuilt`. Deployments run one at a time, and a build is skipped if its commit has been superseded on `main`.
 
-### First deployment
+The workflow uses `CLOUDFLARE_ACCOUNT_ID` from the `production` environment and `CLOUDFLARE_API_TOKEN` from the repository to publish `me` at `https://me.aliffatulmf.workers.dev`. The deployment URL and status are available in the deploy workflow run.
 
-1. Put both workflows on the default branch. An initial push to `main` only runs CI.
-2. In GitHub Settings → Environments, create `production`, restrict deployments to `main` and add the environment secrets `CLOUDFLARE_ACCOUNT_ID` and `CLOUDFLARE_API_TOKEN`. Scope the API token to the target account with Workers Scripts Edit and Workers KV Storage Edit permissions.
-3. Confirm the Worker name `me` in `wrangler.json` and its URL `https://me.aliffatulmf.workers.dev`. Configure a workers.dev subdomain in Cloudflare if the account has none. Leave separate automatic Git deployments disabled to keep GitHub Actions as the only publisher.
-4. Merge a PR into `main`. Check the Deploy Cloudflare Worker run for the URL. A custom domain can be attached separately in Cloudflare.
-
-Wrangler serves `dist/` as static assets. The Worker validates POST requests to `/api/contact` and stores messages in the private `INBOX` KV binding. The configured namespace ID preserves the existing inbox across deployments. Review submissions in Cloudflare KV. Records include names, email addresses and messages and remain until deleted. No email notifications are sent.
+Cloudflare serves the Vite client build as static assets. The Worker validates POST requests to `/api/contact` and stores messages in the private `INBOX` KV binding. The configured namespace ID preserves the existing inbox across deployments. Review submissions in Cloudflare KV. Records include names, email addresses and messages and remain until deleted. No email notifications are sent.

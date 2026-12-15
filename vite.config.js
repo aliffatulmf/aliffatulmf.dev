@@ -1,5 +1,6 @@
 import { appendFile, mkdir } from "node:fs/promises";
 
+import { cloudflare } from "@cloudflare/vite-plugin";
 import { defineConfig } from "vite";
 
 import { parseContact } from "./worker/contact.js";
@@ -73,5 +74,6 @@ export default defineConfig({
       configureServer: registerContact,
       configurePreviewServer: registerContact,
     },
+    cloudflare(),
   ],
 });
