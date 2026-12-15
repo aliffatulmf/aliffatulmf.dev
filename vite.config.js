@@ -54,6 +54,7 @@ const registerContact = (server) => {
 };
 
 export default defineConfig({
+  publicDir: false,
   server: {
     fs: {
       // Keep Vite's default exclusions when adding the local inbox.
