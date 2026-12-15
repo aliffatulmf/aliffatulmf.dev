@@ -32,7 +32,7 @@ After a successful CI push run on `main`, a read-only job checks that the tested
 
 1. Put both workflows on the default branch. An initial push to `main` only runs CI.
 2. In GitHub Settings → Environments, create `production`, restrict deployments to `main` and add the environment secrets `CLOUDFLARE_ACCOUNT_ID` and `CLOUDFLARE_API_TOKEN`. Scope the API token to the target account with Workers Scripts Edit and Workers KV Storage Edit permissions.
-3. Confirm the Worker name `aliffatulmf-dev` in `wrangler.json`. Configure a workers.dev subdomain in Cloudflare if the account has none. Leave separate automatic Git deployments disabled to keep GitHub Actions as the only publisher.
+3. Confirm the Worker name `me` in `wrangler.json` and its URL `https://me.aliffatulmf.workers.dev`. Configure a workers.dev subdomain in Cloudflare if the account has none. Leave separate automatic Git deployments disabled to keep GitHub Actions as the only publisher.
 4. Merge a PR into `main`. Check the Deploy Cloudflare Worker run for the URL. A custom domain can be attached separately in Cloudflare.
 
-Wrangler serves `dist/` as static assets. The Worker validates POST requests to `/api/contact` and stores messages in the private `INBOX` KV binding. Wrangler provisions the namespace on first deployment. Review submissions in Cloudflare KV. Records include names, email addresses and messages and remain until deleted. No email notifications are sent.
+Wrangler serves `dist/` as static assets. The Worker validates POST requests to `/api/contact` and stores messages in the private `INBOX` KV binding. The configured namespace ID preserves the existing inbox across deployments. Review submissions in Cloudflare KV. Records include names, email addresses and messages and remain until deleted. No email notifications are sent.
