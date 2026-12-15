@@ -1,8 +1,10 @@
 {
   "$schema": "./node_modules/wrangler/config-schema.json",
-  "name": "aliffatulmf-dev",
+  "name": "me",
   "main": "worker/index.js",
   "compatibility_date": "2026-01-01",
   "assets": { "directory": "./dist" },
-  "kv_namespaces": [{ "binding": "INBOX" }]
+  "kv_namespaces": [
+    { "binding": "INBOX", "id": "c7096fb8bd484e94aa7e189154bfe5a5" }
+  ]
 }
