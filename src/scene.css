@@ -35,7 +35,7 @@
 .scene {
   position: relative;
   aspect-ratio: 1326 / 452;
-  background: url(/landscape.webp) center / 100% 100% no-repeat;
+  background: url(./assets/landscape.webp) center / 100% 100% no-repeat;
   mask-image:
     linear-gradient(transparent, black 6% 95%, transparent),
     linear-gradient(90deg, transparent, black 5% 95%, transparent);
@@ -292,7 +292,7 @@
   .scene {
     width: 125%;
     margin-left: -21%;
-    background-image: url(/landscape-mobile.webp);
+    background-image: url(./assets/landscape-mobile.webp);
   }
   .pet::before {
     content: "";

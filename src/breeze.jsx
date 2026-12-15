@@ -1,6 +1,9 @@
 import React, { useEffect, useRef } from "react";
 
-// landscape.webp is the lossless 1326 × 452 viewport of public/scene.png.
+import mobileArtwork from "./assets/landscape-mobile.webp";
+import desktopArtwork from "./assets/landscape.webp";
+
+// The desktop artwork is a lossless 1326 × 452 viewport.
 const originX = 130;
 const originY = 82;
 const stripHeight = 8;
@@ -185,7 +188,7 @@ const Breeze = ({ paused }) => {
     const image = new Image();
     const mobile = matchMedia("(max-width: 650px)");
     const selectArtwork = () => {
-      image.src = mobile.matches ? "/landscape-mobile.webp" : "/landscape.webp";
+      image.src = mobile.matches ? mobileArtwork : desktopArtwork;
     };
     let stop;
     const start = () => {
