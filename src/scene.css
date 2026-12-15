@@ -1,0 +1,310 @@
+.landscape {
+  position: relative;
+  margin-inline: -6%;
+}
+.scene-control {
+  position: absolute;
+  bottom: 1%;
+  left: 4.5%;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  color: var(--soft);
+}
+.scene-control:is(:focus-visible, :hover) {
+  color: var(--gold);
+}
+.landscape[data-paused="true"],
+.landscape[data-paused="true"] .scene *,
+.landscape .scene[data-offscreen] * {
+  animation-play-state: paused;
+  transition: none;
+}
+.landscape[data-paused="true"] .heart {
+  animation: none;
+}
+.pet-status {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.scene {
+  position: relative;
+  aspect-ratio: 1326 / 452;
+  background: url(/landscape.webp) center / 100% 100% no-repeat;
+  mask-image:
+    linear-gradient(transparent, black 6% 95%, transparent),
+    linear-gradient(90deg, transparent, black 5% 95%, transparent);
+  mask-composite: intersect;
+}
+.sky {
+  width: 100%;
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.star {
+  animation: shine ease-in-out infinite;
+}
+.smoke {
+  fill: #8a8289;
+  animation: rise linear infinite;
+  opacity: 0;
+}
+.grass {
+  transform-box: fill-box;
+  transform-origin: center bottom;
+  --bend: 12deg;
+  animation: sway 4.8s ease-in-out infinite;
+}
+.lamplight {
+  animation: glow 4.2s ease-in-out infinite;
+  opacity: 0.6;
+}
+.firefly {
+  animation: drift ease-in-out infinite;
+  opacity: 0;
+}
+@keyframes glow {
+  22%,
+  68% {
+    opacity: 0.86;
+  }
+  36%,
+  83% {
+    opacity: 0.46;
+  }
+}
+@keyframes drift {
+  0% {
+    transform: translate(-16px, 6px);
+  }
+  24% {
+    opacity: 0.8;
+    transform: translate(0, -9px);
+  }
+  46% {
+    opacity: 0.24;
+    transform: translate(12px, -6px);
+  }
+  68% {
+    opacity: 0.94;
+    transform: translate(21px, -20px);
+  }
+  93%,
+  100% {
+    opacity: 0;
+    transform: translate(39px, -26px);
+  }
+}
+.pet {
+  position: absolute;
+  left: 49.7%;
+  top: 65.6%;
+  width: 7.2%;
+  aspect-ratio: 1;
+  touch-action: manipulation;
+}
+.pet svg {
+  display: block;
+  overflow: visible;
+  width: 100%;
+}
+.head {
+  transform-origin: 13px 19px;
+  animation:
+    breathe 4s ease-in-out infinite,
+    turn 13s steps(4) -9s infinite;
+}
+.tail {
+  transform-origin: 26px 46px;
+  animation: flick 5s steps(5) infinite;
+}
+.scarf {
+  transform-origin: 19px 20px;
+  animation: breeze 2.4s steps(5) infinite alternate;
+}
+.eyes {
+  opacity: 0;
+  animation: glance 13s steps(2) -9s infinite;
+}
+.pet:is(:hover, :focus-visible, :active) .eyes,
+.pet:has(.heart) .eyes {
+  /* Keep the glance clock in sync with the head while showing the face. */
+  opacity: 1 !important;
+  transform: none !important;
+}
+.landscape[data-paused="false"]
+  .pet:is(:hover, :focus-visible, :active, :has(.heart))
+  .eyes
+  path:first-child {
+  animation: blink 4s steps(1) infinite;
+}
+.heart {
+  animation: love 1.2s ease-out both;
+}
+@keyframes turn {
+  0%,
+  86%,
+  100% {
+    transform: none;
+  }
+  89%,
+  97% {
+    transform: translateX(1px) rotate(7deg);
+  }
+}
+@keyframes glance {
+  0%,
+  87%,
+  99%,
+  100% {
+    opacity: 0;
+    transform: translateX(3px);
+  }
+  90%,
+  94%,
+  96%,
+  97% {
+    opacity: 1;
+    transform: translateX(0);
+  }
+  95% {
+    opacity: 0;
+  }
+}
+@keyframes sway {
+  0%,
+  100% {
+    transform: rotate(0);
+  }
+  26% {
+    transform: rotate(var(--bend));
+  }
+  44% {
+    transform: rotate(calc(var(--bend) * 0.3));
+  }
+  61% {
+    transform: rotate(calc(var(--bend) * 0.7));
+  }
+  84% {
+    transform: rotate(calc(var(--bend) * -0.24));
+  }
+}
+@keyframes shine {
+  0%,
+  6%,
+  94%,
+  100% {
+    opacity: 0;
+    transform: scale(0.2);
+  }
+  24%,
+  63% {
+    opacity: 0.56;
+    transform: scale(0.74);
+  }
+  35% {
+    opacity: 1;
+    transform: scale(1.32);
+  }
+  49% {
+    opacity: 0.18;
+    transform: scale(0.48);
+  }
+  71% {
+    opacity: 0.94;
+    transform: scale(1.08);
+  }
+}
+@keyframes rise {
+  0% {
+    transform: scale(0.46);
+  }
+  12% {
+    opacity: 0.48;
+    transform: translate(calc(var(--drift) * 0.24), -15px) scale(0.83);
+  }
+  34% {
+    opacity: 0.3;
+    transform: translate(12px, -36px) scale(var(--size));
+  }
+  58% {
+    opacity: 0.21;
+    transform: translate(calc(34px + var(--drift)), -56px)
+      scale(calc(1.32 * var(--size)));
+  }
+  100% {
+    opacity: 0;
+    transform: translate(calc(90px + var(--drift)), -107px)
+      scale(calc(2 * var(--size)));
+  }
+}
+@keyframes flick {
+  45%,
+  80% {
+    transform: rotate(0);
+  }
+  60% {
+    transform: rotate(-9deg);
+  }
+}
+@keyframes breathe {
+  50% {
+    translate: 0 -1px;
+  }
+}
+@keyframes breeze {
+  to {
+    transform: rotate(11deg);
+  }
+}
+@keyframes blink {
+  93% {
+    opacity: 0;
+  }
+  96% {
+    opacity: 1;
+  }
+}
+@keyframes love {
+  0% {
+    opacity: 0;
+  }
+  20%,
+  65% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-14px);
+  }
+}
+@media (max-width: 650px) {
+  .landscape {
+    margin-inline: -6vw;
+    overflow: hidden;
+  }
+  .scene {
+    width: 125%;
+    margin-left: -21%;
+    background-image: url(/landscape-mobile.webp);
+  }
+  .pet::before {
+    content: "";
+    position: absolute;
+    inset: -30%;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .scene-control {
+    display: none;
+  }
+  .heart {
+    animation: none;
+  }
+}
