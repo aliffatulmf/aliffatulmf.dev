@@ -41,6 +41,7 @@ src/plugins/impeccable-live.client.ts
 .dev.vars
 .dev.vars.*
 .wrangler/
+.cloudflare/
 logo-drafts/
 
 # Local tooling, design sources and project notes

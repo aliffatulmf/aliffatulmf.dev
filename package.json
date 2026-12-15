@@ -8,8 +8,8 @@
     "build": "vite build",
     "preview": "vite preview",
     "test": "node --test",
-    "verify": "npm run check && npm test && npm run build && wrangler deploy --dry-run",
-    "deploy": "wrangler deploy",
+    "verify": "npm run check && npm test && cf build && cf deploy --prebuilt --dry-run",
+    "deploy": "cf deploy",
     "check": "ultracite check",
     "fix": "ultracite fix"
   },
@@ -21,10 +21,12 @@
     "react-dom": "^19.3.1"
   },
   "devDependencies": {
+    "@cloudflare/vite-plugin": "^2.0.0",
+    "cf": "^1.1.0",
     "oxfmt": "^0.80.0",
     "oxlint": "^1.98.0",
+    "typescript": "^7.0.2",
     "ultracite": "^8.3.2",
-    "vite": "^8.4.4",
-    "wrangler": "^4.173.1"
+    "vite": "^8.4.4"
   }
 }
