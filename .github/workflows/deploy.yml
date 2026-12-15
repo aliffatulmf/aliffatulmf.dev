@@ -1,15 +1,40 @@
 name: Deploy Cloudflare Worker
 on:
-  pull_request_target:
+  workflow_run:
+    workflows: [CI]
     branches: [main]
-    types: [closed]
+    types: [completed]
 
 permissions:
   contents: read
 
 jobs:
+  merged:
+    if: >-
+      github.event.workflow_run.event == 'push' && github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.head_repository.full_name == github.repository
+    permissions:
+      contents: read
+      pull-requests: read
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    outputs:
+      matched: ${{ steps.pr.outputs.matched }}
+    steps:
+      - name: Match the tested commit to a PR merged into main
+        id: pr
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SHA: ${{ github.event.workflow_run.head_sha }}
+        run: |
+          matched=$(gh api "repos/$GITHUB_REPOSITORY/commits/$SHA/pulls" |
+            jq --arg sha "$SHA" --arg repo "$GITHUB_REPOSITORY" '
+              any(.[]; .merged_at != null and .merge_commit_sha == $sha
+                and .base.ref == "main" and .base.repo.full_name == $repo)')
+          echo "matched=$matched" >> "$GITHUB_OUTPUT"
+
   deploy:
-    if: github.event.pull_request.merged == true
+    needs: merged
+    if: needs.merged.outputs.matched == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     environment: production
@@ -17,7 +42,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          ref: ${{ github.event.pull_request.merge_commit_sha }}
+          ref: ${{ github.event.workflow_run.head_sha }}
           persist-credentials: false
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:

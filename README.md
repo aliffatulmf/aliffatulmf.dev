@@ -26,7 +26,7 @@ The contact form stores submissions in `.private/inbox.jsonl` when running the V
 
 CI runs on every branch push, pull request update and merge queue check. A push with multiple commits checks the tip once. Run `npm run verify` locally to run Ultracite, the Worker tests, the Vite build and a Wrangler deployment dry run. CI uses Node.js 26 LTS and `npm ci`.
 
-Only a pull request merged into `main` triggers production deployment. Direct pushes, tags and unmerged closures cannot deploy. The deployment job checks out the merged commit, repeats verification and checks that the commit is still the tip of `main` before publishing. Production jobs run one at a time.
+After a successful CI push run on `main`, a read-only job checks that the tested SHA matches a pull request merged into `main` in this repository. Only a match starts the production job. Direct pushes, tags and unmerged closures cannot deploy. The deployment job checks out the merged commit, repeats verification and checks that the commit is still the tip of `main` before publishing. Production jobs run one at a time.
 
 ### First deployment
 
