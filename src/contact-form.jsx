@@ -2,9 +2,58 @@ import React, { useEffect, useRef, useState } from "react";
 
 import "./contact.css";
 
+const Verification = ({ widgetRef, setStatus }) => {
+  const challenge = useRef(null);
+  useEffect(() => {
+    const container = challenge.current;
+    const failed = () => setStatus("verification");
+    const render = () => {
+      widgetRef.current = window.turnstile.render(container, {
+        sitekey: "0x4AAAAAAGydpC0bLnIRKtss",
+        action: "contact",
+        appearance: "interaction-only",
+        theme: "dark",
+        size: "flexible",
+        callback: () =>
+          setStatus((current) =>
+            current === "verification" || current === "waiting" ? "" : current
+          ),
+        "error-callback": failed,
+        "refresh-expired": "auto",
+        "refresh-timeout": "auto",
+      });
+    };
+    const script = document.createElement("script");
+    if (window.turnstile) {
+      render();
+    } else {
+      script.src =
+        "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit";
+      script.async = true;
+      script.addEventListener("load", render);
+      script.addEventListener("error", failed);
+      document.head.append(script);
+    }
+    return () => {
+      script.removeEventListener("load", render);
+      script.removeEventListener("error", failed);
+      script.remove();
+      if (widgetRef.current !== null) {
+        window.turnstile.remove(widgetRef.current);
+        widgetRef.current = null;
+      }
+    };
+  }, [setStatus, widgetRef]);
+
+  return <div className="contact-check" ref={challenge} />;
+};
+
 const ContactForm = ({ copy }) => {
   const [status, setStatus] = useState("");
   const message = useRef(null);
+
+  const widgetRef = useRef(null);
+  const [attempt, setAttempt] = useState(0);
 
   useEffect(() => {
     const field = message.current;
@@ -19,28 +68,42 @@ const ContactForm = ({ copy }) => {
     if (status === "sending") {
       return;
     }
+    const fields = new FormData(form);
+    if (!fields.get("cf-turnstile-response")) {
+      setStatus("waiting");
+      return;
+    }
     setStatus("sending");
     try {
       const response = await fetch("/api/contact", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(Object.fromEntries(new FormData(form))),
-        signal: AbortSignal.timeout(12_000),
+        body: JSON.stringify(Object.fromEntries(fields)),
+        signal: AbortSignal.timeout(18_000),
       });
       const result = response.ok ? await response.json() : null;
-      if (!result?.received) {
-        setStatus(response.status === 429 ? "limited" : "error");
-        return;
+      if (result?.received) {
+        form.reset();
+        setStatus("sent");
+      } else {
+        const errors = { 403: "verification", 429: "limited" };
+        setStatus(errors[response.status] ?? "error");
       }
-      form.reset();
-      setStatus("sent");
     } catch {
       setStatus("error");
+    }
+    if (widgetRef.current !== null) {
+      window.turnstile.reset(widgetRef.current);
     }
   };
 
   return (
-    <form onSubmit={submit} onChange={() => setStatus("")}>
+    <form
+      onSubmit={submit}
+      onChange={() =>
+        setStatus((current) => (current === "verification" ? current : ""))
+      }
+    >
       <fieldset disabled={status === "sending"}>
         <label>
           {copy.name}
@@ -77,15 +140,33 @@ const ContactForm = ({ copy }) => {
             }
           />
         </label>
+        <Verification
+          key={attempt}
+          widgetRef={widgetRef}
+          setStatus={setStatus}
+        />
         <button type="submit">
           {status === "sending" ? copy.sending : copy.send}
         </button>
       </fieldset>
       <output>
+        {status === "verification" && copy.verification}
+        {status === "waiting" && copy.waiting}
         {status === "limited" && copy.limited}
         {status === "sent" && copy.sent}
         {status === "error" && copy.error}
       </output>
+      {(status === "verification" || status === "waiting") && (
+        <button
+          type="button"
+          onClick={() => {
+            setStatus("");
+            setAttempt((value) => value + 1);
+          }}
+        >
+          {copy.retry}
+        </button>
+      )}
     </form>
   );
 };

@@ -67,3 +67,12 @@
     display: none;
   }
 }
+
+#contact .contact-check {
+  grid-column: 1 / -1;
+  min-width: 0;
+  margin-block: -0.5rem;
+}
+#contact output + button {
+  margin-top: 0.75rem;
+}

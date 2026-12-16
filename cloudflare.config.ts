@@ -8,6 +8,7 @@ export default defineConfig({
     entrypoint: "worker/main.js",
     exports: { ContactLimits: exports.durableObject({ storage: "sqlite" }) },
     env: {
+      TURNSTILE_SECRET: bindings.secret(),
       RESEND_API_KEY: bindings.secret(),
       CONTACT_TO: bindings.secret(),
       INBOX: bindings.kv({ id: "c7096fb8bd484e94aa7e189154bfe5a5" }),

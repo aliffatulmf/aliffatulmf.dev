@@ -1,4 +1,5 @@
 import { parseContact } from "./contact.js";
+import { verifyContact } from "./turnstile.js";
 
 const reply = (status, headers) =>
   Response.json({ received: status === 201 }, { status, headers });
@@ -11,9 +12,12 @@ const digest = async (value) => {
   return btoa(String.fromCodePoint(...new Uint8Array(bytes)));
 };
 
-const forward = async (entry, ip, env, ctx) => {
-  if (!ip || !env.RESEND_API_KEY || !env.CONTACT_TO) {
+const forward = async (entry, token, ip, env, ctx) => {
+  if (!ip || !env.TURNSTILE_SECRET || !env.RESEND_API_KEY || !env.CONTACT_TO) {
     return reply(503);
+  }
+  if (!(await verifyContact(token, env.TURNSTILE_SECRET, ip))) {
+    return reply(403);
   }
   const limits = ctx.exports.ContactLimits.getByName("portfolio");
   const id = crypto.randomUUID();
@@ -29,6 +33,7 @@ const forward = async (entry, ip, env, ctx) => {
   try {
     const response = await fetch("https://api.resend.com/emails", {
       method: "POST",
+      redirect: "error",
       headers: {
         Authorization: `Bearer ${env.RESEND_API_KEY}`,
         "Content-Type": "application/json",
@@ -84,12 +89,14 @@ const submit = async (request, env, ctx) => {
       }
     }
   }
-  const entry = parseContact(JSON.parse(body));
+  const data = JSON.parse(body);
+  const entry = parseContact(data);
   if (!entry) {
     return reply(400);
   }
   return await forward(
     entry,
+    data["cf-turnstile-response"],
     request.headers.get("cf-connecting-ip"),
     env,
     ctx

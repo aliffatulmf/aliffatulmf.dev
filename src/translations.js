@@ -44,6 +44,10 @@ export const translations = {
       name: "Your name",
       email: "Your email",
       message: "Message",
+      verification:
+        "Verification failed. Please retry or contact me on LinkedIn.",
+      waiting: "Please wait for verification, then send again.",
+      retry: "Retry verification",
       emptyMessage: "Please enter a message.",
       send: "Send message ↗",
       sending: "Sending…",
@@ -108,6 +112,10 @@ export const translations = {
       name: "Nama kamu",
       email: "Email kamu",
       message: "Pesan",
+      verification:
+        "Verifikasi gagal. Coba lagi atau hubungi saya lewat LinkedIn.",
+      waiting: "Tunggu sampai verifikasi selesai, lalu kirim lagi.",
+      retry: "Ulangi verifikasi",
       emptyMessage: "Tulis pesan dulu, ya.",
       send: "Kirim pesan ↗",
       sending: "Sedang mengirim…",
