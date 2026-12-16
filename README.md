@@ -26,7 +26,7 @@ The Cloudflare Vite plugin runs the contact Worker locally. With `npm run dev`, 
 
 CI runs on every branch push, pull request update and merge queue check. Run `npm run verify` locally to run Ultracite and the Worker tests, then build and validate the deployment with the Cloudflare CLI (`cf`). CI uses Node.js 26 and `npm ci`.
 
-The **Deploy Cloudflare Worker** workflow runs independently of CI on pushes to `main`, including direct pushes and merges. It builds once and publishes with `cf deploy --prebuilt`. Deployments run one at a time, and a build is skipped if its commit has been superseded on `main`.
+On pushes to `main`, CI calls **Deploy Cloudflare Worker** only after the check job succeeds for that commit. Pull requests and merge queue runs only run checks. The production job rebuilds, dry-runs the exact deployment bundle, and checks that the commit is still current before publishing. Deployments run one at a time. After a successful deployment, the tagging job creates the package version tag if it does not already exist.
 
 The workflow uses `CLOUDFLARE_ACCOUNT_ID` from the `production` environment and `CLOUDFLARE_API_TOKEN` from the repository to publish `me` at `https://me.aliffatulmf.workers.dev`. The deployment URL and status are available in the deploy workflow run.
 
