@@ -1,7 +1,9 @@
 name: Deploy Cloudflare Worker
 on:
-  push:
-    branches: [main]
+  workflow_call:
+    secrets:
+      CLOUDFLARE_API_TOKEN:
+        required: true
 
 permissions:
   contents: read
@@ -28,6 +30,7 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npx cf build
+      - run: npx cf deploy --prebuilt --dry-run
       - name: Deploy the current main build
         id: publish
         env:
