@@ -44,9 +44,18 @@ export const translations = {
       name: "Your name",
       email: "Your email",
       message: "Message",
+      verification:
+        "Verification failed. Please retry or contact me on LinkedIn.",
+      waiting: "Please wait for verification, then send again.",
+      retry: "Retry verification",
+      preview: "Local test passed. No email was sent.",
+      blocked:
+        "Cloudflare could not verify this browser. Try another browser or network, or contact me on LinkedIn.",
       emptyMessage: "Please enter a message.",
       send: "Send message ↗",
       sending: "Sending…",
+      limited:
+        "Message limit reached for this email or network. Try again later or reach out on LinkedIn.",
       sent: "Thanks! Your message has been received.",
       error:
         "Your message could not be sent. Please try again or reach out on LinkedIn.",
@@ -106,9 +115,18 @@ export const translations = {
       name: "Nama kamu",
       email: "Email kamu",
       message: "Pesan",
+      verification:
+        "Verifikasi gagal. Coba lagi atau hubungi saya lewat LinkedIn.",
+      waiting: "Tunggu sampai verifikasi selesai, lalu kirim lagi.",
+      retry: "Ulangi verifikasi",
+      preview: "Tes lokal berhasil. Email tidak dikirim.",
+      blocked:
+        "Cloudflare tidak dapat memverifikasi browser ini. Coba browser atau jaringan lain, atau hubungi saya lewat LinkedIn.",
       emptyMessage: "Tulis pesan dulu, ya.",
       send: "Kirim pesan ↗",
       sending: "Sedang mengirim…",
+      limited:
+        "Batas pesan untuk email atau jaringan ini sudah tercapai. Coba lagi nanti atau hubungi saya lewat LinkedIn.",
       sent: "Terima kasih! Pesan kamu sudah saya terima.",
       error:
         "Pesan kamu belum terkirim. Coba kirim lagi atau hubungi saya lewat LinkedIn.",

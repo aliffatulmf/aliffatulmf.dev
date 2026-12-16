@@ -7,13 +7,15 @@ export const parseContact = (data) => {
     name.length > 80 ||
     message.length > 2000 ||
     email.length > 254 ||
-    !/^[^\s@]+@[^\s@]+$/u.test(email)
+    email.split("@")[0].length > 64 ||
+    !/^[a-z0-9!#$%&'*+/=?^_`{|}~-]+(?:\.[a-z0-9!#$%&'*+/=?^_`{|}~-]+)*@[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?(?:\.[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?)+$/iu.test(
+      email
+    )
   ) {
     return null;
   }
 
   return {
-    date: new Date(),
     name: name.trim(),
     email,
     message: message.trim(),
