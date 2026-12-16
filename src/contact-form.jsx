@@ -6,17 +6,26 @@ const Verification = ({ widgetRef, setStatus }) => {
   const challenge = useRef(null);
   useEffect(() => {
     const container = challenge.current;
-    const failed = () => setStatus("verification");
+    const failed = (code) => {
+      const blocked = /^(?:300|600)/u.test(String(code));
+      setStatus(blocked ? "blocked" : "verification");
+      return true;
+    };
     const render = () => {
       widgetRef.current = window.turnstile.render(container, {
-        sitekey: "0x4AAAAAAGydpC0bLnIRKtss",
+        sitekey: import.meta.env.DEV
+          ? "1x00000000000000000000AA"
+          : "0x4AAAAAAGydpC0bLnIRKtss",
+        retry: "never",
         action: "contact",
         appearance: "interaction-only",
         theme: "dark",
         size: "flexible",
         callback: () =>
           setStatus((current) =>
-            current === "verification" || current === "waiting" ? "" : current
+            ["blocked", "verification", "waiting"].includes(current)
+              ? ""
+              : current
           ),
         "error-callback": failed,
         "refresh-expired": "auto",
@@ -70,7 +79,9 @@ const ContactForm = ({ copy }) => {
     }
     const fields = new FormData(form);
     if (!fields.get("cf-turnstile-response")) {
-      setStatus("waiting");
+      setStatus((current) =>
+        ["blocked", "verification"].includes(current) ? current : "waiting"
+      );
       return;
     }
     setStatus("sending");
@@ -82,7 +93,9 @@ const ContactForm = ({ copy }) => {
         signal: AbortSignal.timeout(18_000),
       });
       const result = response.ok ? await response.json() : null;
-      if (result?.received) {
+      if (result?.preview) {
+        setStatus("preview");
+      } else if (result?.received) {
         form.reset();
         setStatus("sent");
       } else {
@@ -101,7 +114,9 @@ const ContactForm = ({ copy }) => {
     <form
       onSubmit={submit}
       onChange={() =>
-        setStatus((current) => (current === "verification" ? current : ""))
+        setStatus((current) =>
+          ["verification", "blocked"].includes(current) ? current : ""
+        )
       }
     >
       <fieldset disabled={status === "sending"}>
@@ -150,13 +165,15 @@ const ContactForm = ({ copy }) => {
         </button>
       </fieldset>
       <output>
+        {status === "preview" && copy.preview}
+        {status === "blocked" && copy.blocked}
         {status === "verification" && copy.verification}
         {status === "waiting" && copy.waiting}
         {status === "limited" && copy.limited}
         {status === "sent" && copy.sent}
         {status === "error" && copy.error}
       </output>
-      {(status === "verification" || status === "waiting") && (
+      {["blocked", "verification", "waiting"].includes(status) && (
         <button
           type="button"
           onClick={() => {

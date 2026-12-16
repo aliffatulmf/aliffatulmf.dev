@@ -20,7 +20,7 @@ npm run check  # Run Ultracite checks
 npm run fix    # Apply formatting and lint fixes
 ```
 
-The Cloudflare Vite plugin runs the contact Worker locally. Set `CONTACT_TO` and `RESEND_API_KEY` in the ignored `.dev.vars` file only when testing real mail. Use `npm test` for offline testing with mocked delivery.
+The Cloudflare Vite plugin runs the contact Worker locally. With `npm run dev`, Cloudflare test keys validate the form without sending email or consuming production quotas. Use `npm test` for offline testing with mocked delivery.
 
 ## GitHub Actions
 
@@ -36,4 +36,4 @@ The Worker forwards valid submissions to the fixed `CONTACT_TO` address using th
 
 One SQLite Durable Object reserves both quotas before sending. Each rolling 24-hour period allows two sends per case-insensitive address across networks and five per Cloudflare client IP across addresses. Only hashed identifiers, reservation IDs and expiry times are stored. An alarm removes expired reservations. Blocked requests return 429 with Retry-After. Explicit provider rejections release the reservation. Ambiguous timeouts count toward the limits to prevent exceeding the cap.
 
-Turnstile uses Managed mode with interaction-only appearance. The public site key is scoped to `me.aliffatulmf.workers.dev`. Keep `TURNSTILE_SECRET` in Cloudflare Worker secrets. The Worker checks the hostname and contact action before reserving either quota. Local tests mock Siteverify. Localhost cannot submit to production.
+Turnstile uses Non-Interactive mode with interaction-only appearance. The public site key is scoped to `me.aliffatulmf.workers.dev`. Keep `TURNSTILE_SECRET` in Cloudflare Worker secrets. The Worker checks the hostname and contact action before reserving either quota. Local tests mock Siteverify. Localhost cannot submit to production.

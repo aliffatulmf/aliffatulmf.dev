@@ -13,6 +13,17 @@ const digest = async (value) => {
 };
 
 const forward = async (entry, token, ip, env, ctx) => {
+  if (import.meta.env?.DEV) {
+    const valid = await verifyContact(
+      token,
+      "1x0000000000000000000000000000000AA",
+      ip ?? "127.0.0.1"
+    );
+    if (!valid) {
+      return reply(403);
+    }
+    return Response.json({ preview: true, received: false });
+  }
   if (!ip || !env.TURNSTILE_SECRET || !env.RESEND_API_KEY || !env.CONTACT_TO) {
     return reply(503);
   }
@@ -33,7 +44,7 @@ const forward = async (entry, token, ip, env, ctx) => {
   try {
     const response = await fetch("https://api.resend.com/emails", {
       method: "POST",
-      redirect: "error",
+      redirect: "manual",
       headers: {
         Authorization: `Bearer ${env.RESEND_API_KEY}`,
         "Content-Type": "application/json",

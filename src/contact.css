@@ -53,6 +53,7 @@
   opacity: 0.75;
 }
 #contact output:not(:empty) {
+  display: block;
   margin-top: 1rem;
   color: var(--gold);
   font-size: 0.9rem;
