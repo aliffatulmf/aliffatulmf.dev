@@ -29,7 +29,7 @@ const ContactForm = ({ copy }) => {
       });
       const result = response.ok ? await response.json() : null;
       if (!result?.received) {
-        setStatus("error");
+        setStatus(response.status === 429 ? "limited" : "error");
         return;
       }
       form.reset();
@@ -82,6 +82,7 @@ const ContactForm = ({ copy }) => {
         </button>
       </fieldset>
       <output>
+        {status === "limited" && copy.limited}
         {status === "sent" && copy.sent}
         {status === "error" && copy.error}
       </output>

@@ -1,14 +1,16 @@
-import { bindings, defineConfig } from "cf/config";
+import { bindings, defineConfig, exports } from "cf/config";
 
 export default defineConfig({
   worker: {
     name: "me",
     compatibilityDate: "2026-01-01",
-    entrypoint: "worker/index.js",
+    compatibilityFlags: ["enable_ctx_exports"],
+    entrypoint: "worker/main.js",
+    exports: { ContactLimits: exports.durableObject({ storage: "sqlite" }) },
     env: {
-      INBOX: bindings.kv({
-        id: "c7096fb8bd484e94aa7e189154bfe5a5",
-      }),
+      RESEND_API_KEY: bindings.secret(),
+      CONTACT_TO: bindings.secret(),
+      INBOX: bindings.kv({ id: "c7096fb8bd484e94aa7e189154bfe5a5" }),
     },
   },
 });

@@ -47,6 +47,8 @@ export const translations = {
       emptyMessage: "Please enter a message.",
       send: "Send message ↗",
       sending: "Sending…",
+      limited:
+        "Message limit reached for this email or network. Try again later or reach out on LinkedIn.",
       sent: "Thanks! Your message has been received.",
       error:
         "Your message could not be sent. Please try again or reach out on LinkedIn.",
@@ -109,6 +111,8 @@ export const translations = {
       emptyMessage: "Tulis pesan dulu, ya.",
       send: "Kirim pesan ↗",
       sending: "Sedang mengirim…",
+      limited:
+        "Batas pesan untuk email atau jaringan ini sudah tercapai. Coba lagi nanti atau hubungi saya lewat LinkedIn.",
       sent: "Terima kasih! Pesan kamu sudah saya terima.",
       error:
         "Pesan kamu belum terkirim. Coba kirim lagi atau hubungi saya lewat LinkedIn.",
