@@ -16,6 +16,8 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     environment: production
+    outputs:
+      version: ${{ steps.publish.outputs.version }}
     steps:
       - uses: actions/checkout@v7
         with:
@@ -27,6 +29,7 @@ jobs:
       - run: npm ci
       - run: npx cf build
       - name: Deploy the current main build
+        id: publish
         env:
           GH_TOKEN: ${{ github.token }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
@@ -38,3 +41,28 @@ jobs:
             exit 0
           fi
           npm run deploy -- --prebuilt
+          echo "version=$(node -p 'require("./package.json").version')" >> "$GITHUB_OUTPUT"
+
+  tag:
+    needs: deploy
+    if: needs.deploy.outputs.version != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - name: Tag the first successful deployment of each version
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ needs.deploy.outputs.version }}
+        run: |
+          set -euo pipefail
+          [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || exit 1
+          ref="refs/tags/v$VERSION"
+          api="repos/$GITHUB_REPOSITORY/git"
+          existing=$(gh api "$api/matching-refs/tags/v$VERSION" --jq '.[].ref')
+          if grep -Fxq "$ref" <<< "$existing"; then
+            echo "$ref already exists. Leaving it unchanged."
+            exit 0
+          fi
+          gh api --method POST "$api/refs" -f ref="$ref" -f sha="$GITHUB_SHA"

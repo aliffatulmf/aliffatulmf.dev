@@ -289,6 +289,7 @@ const App = () => {
           <ContactForm copy={copy.form} />
           <a href={github}>GitHub ↗</a>
           <a href="https://linkedin.com/in/aliffatulmf">LinkedIn ↗</a>
+          <a href="https://www.instagram.com/aliffatulmf/">Instagram ↗</a>
         </Section>
       </main>
       <footer>
