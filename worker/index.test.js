@@ -5,7 +5,17 @@ import { test } from "node:test";
 import worker from "./index.js";
 import { initialize, reserve } from "./limits.js";
 
-const entry = { name: "Tester", email: "test@example.org", message: "Hello" };
+const verification = {
+  success: true,
+  action: "contact",
+  hostname: "me.aliffatulmf.workers.dev",
+};
+const entry = {
+  "cf-turnstile-response": "sample-token",
+  name: "Tester",
+  email: "test@example.org",
+  message: "Hello",
+};
 const setup = (t) => {
   const db = new DatabaseSync(":memory:");
   t.after(() => db.close());
@@ -15,9 +25,14 @@ const setup = (t) => {
     reserve: (id, email, ip) => reserve(sql, id, email, ip, Date.now()),
     release: (id) => sql.exec("DELETE FROM sends WHERE id = ?", id),
   };
-  const send = t.mock.method(globalThis, "fetch", () =>
-    Response.json({ id: "accepted" })
-  );
+  const send = t.mock.fn(() => Response.json({ id: "accepted" }));
+  const verify = t.mock.fn(() => Response.json(verification));
+  t.mock.method(globalThis, "fetch", (url, options) => {
+    if (url === "https://challenges.cloudflare.com/turnstile/v0/siteverify") {
+      return verify(url, options);
+    }
+    return send(url, options);
+  });
   const post = (data = entry, ip = "192.0.2.1", headers = {}) =>
     worker.fetch(
       new Request("https://example.org/api/contact", {
@@ -29,14 +44,18 @@ const setup = (t) => {
         },
         body: typeof data === "string" ? data : JSON.stringify(data),
       }),
-      { RESEND_API_KEY: "test", CONTACT_TO: "owner@example.org" },
+      {
+        TURNSTILE_SECRET: "private-verification",
+        RESEND_API_KEY: "private-mail",
+        CONTACT_TO: "owner@example.org",
+      },
       { exports: { ContactLimits: { getByName: () => limits } } }
     );
   const status = async (...args) => {
     const response = await post(...args);
     return response.status;
   };
-  return { post, send, status };
+  return { post, send, status, verify };
 };
 
 test("forwards plain text to the owner with the visitor as reply-to", async (t) => {
@@ -101,4 +120,66 @@ test("rejects invalid requests before sending", async (t) => {
     403
   );
   assert.equal(send.mock.callCount(), 0);
+});
+
+test("rejects missing, oversized, expired, wrong action and foreign hostname tokens before using quota", async (t) => {
+  const { verify, status, send } = setup(t);
+  assert.equal(
+    await status({ ...entry, "cf-turnstile-response": undefined }),
+    403
+  );
+  assert.equal(
+    await status({ ...entry, "cf-turnstile-response": "x".repeat(2049) }),
+    403
+  );
+  assert.equal(verify.mock.callCount(), 0);
+  verify.mock.mockImplementationOnce(() =>
+    Response.json({ ...verification, action: "login" })
+  );
+  verify.mock.mockImplementationOnce(
+    () => Response.json({ ...verification, hostname: "localhost" }),
+    1
+  );
+  verify.mock.mockImplementationOnce(
+    () =>
+      Response.json({
+        success: false,
+        "error-codes": ["timeout-or-duplicate"],
+      }),
+    2
+  );
+  verify.mock.mockImplementationOnce(() => {
+    throw new Error("offline");
+  }, 3);
+  assert.equal(await status(), 403);
+  assert.equal(await status(), 403);
+  assert.equal(await status(), 403);
+  assert.equal(await status(), 403);
+  assert.equal(send.mock.callCount(), 0);
+  assert.equal(await status(), 201);
+  assert.equal(await status(), 201);
+});
+
+test("keeps credentials isolated and never returns provider errors", async (t) => {
+  const { verify, send, post } = setup(t);
+  send.mock.mockImplementationOnce(() =>
+    Response.json({ message: "private-mail" }, { status: 401 })
+  );
+  const result = await post();
+  assert.deepEqual(await result.json(), { received: false });
+  const [, check] = verify.mock.calls[0].arguments;
+  assert.equal(check.redirect, "error");
+  assert.deepEqual(Object.fromEntries(check.body), {
+    secret: "private-verification",
+    response: "sample-token",
+    remoteip: "192.0.2.1",
+  });
+  assert.equal(check.headers, undefined);
+  const [, mail] = send.mock.calls[0].arguments;
+  assert.equal(mail.redirect, "error");
+  assert.equal(mail.headers.Authorization, "Bearer private-mail");
+  assert.doesNotMatch(
+    mail.body,
+    /private-mail|private-verification|sample-token/u
+  );
 });
