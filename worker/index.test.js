@@ -168,7 +168,7 @@ test("keeps credentials isolated and never returns provider errors", async (t) =
   const result = await post();
   assert.deepEqual(await result.json(), { received: false });
   const [, check] = verify.mock.calls[0].arguments;
-  assert.equal(check.redirect, "error");
+  assert.equal(check.redirect, "manual");
   assert.deepEqual(Object.fromEntries(check.body), {
     secret: "private-verification",
     response: "sample-token",
@@ -176,10 +176,24 @@ test("keeps credentials isolated and never returns provider errors", async (t) =
   });
   assert.equal(check.headers, undefined);
   const [, mail] = send.mock.calls[0].arguments;
-  assert.equal(mail.redirect, "error");
+  assert.equal(mail.redirect, "manual");
   assert.equal(mail.headers.Authorization, "Bearer private-mail");
   assert.doesNotMatch(
     mail.body,
     /private-mail|private-verification|sample-token/u
   );
+});
+
+test("rejects redirects from either provider without following them", async (t) => {
+  const { verify, send, status } = setup(t);
+  verify.mock.mockImplementationOnce(() =>
+    Response.redirect("https://other.example")
+  );
+  assert.equal(await status(), 403);
+  assert.equal(send.mock.callCount(), 0);
+  send.mock.mockImplementationOnce(() =>
+    Response.redirect("https://other.example")
+  );
+  assert.equal(await status(), 502);
+  assert.equal(send.mock.callCount(), 1);
 });

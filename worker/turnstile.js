@@ -8,7 +8,7 @@ export const verifyContact = async (token, secret, ip) => {
       "https://challenges.cloudflare.com/turnstile/v0/siteverify",
       {
         method: "POST",
-        redirect: "error",
+        redirect: "manual",
         body: new URLSearchParams({ secret, response: token, remoteip: ip }),
         signal: AbortSignal.timeout(6000),
       }
@@ -17,6 +17,12 @@ export const verifyContact = async (token, secret, ip) => {
       return false;
     }
     const result = await response.json();
+    if (import.meta.env?.DEV) {
+      return (
+        result.success === true &&
+        result.metadata?.result_with_testing_key === true
+      );
+    }
     return (
       result.success === true &&
       result.action === "contact" &&
